@@ -64,6 +64,14 @@
         { "fieldPath": "category", "order": "ASCENDING" },
         { "fieldPath": "englishLower", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "terms",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "verified", "order": "ASCENDING" },
+        { "fieldPath": "facebookPostedAt", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

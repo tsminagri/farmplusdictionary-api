@@ -32,6 +32,11 @@ export interface Term {
   verifiedByEmail?: string;  // email of reviewer (for admin display)
   verifiedByName?: string;   // display name of reviewer (for admin display)
   verifiedAt?: any;          // Firestore Timestamp
+  // Facebook "Daily Vocabulary" post rotation (see functions/src/dailyVocabPost.ts).
+  // Backfilled to Timestamp(0) for every pre-existing term so the oldest/never-posted
+  // term always sorts first; set to serverTimestamp() each time a term is posted.
+  facebookPostedAt?: any;    // Firestore Timestamp
+  facebookPostCount?: number;
 }
 
 export interface Submission {

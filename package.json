@@ -13,6 +13,7 @@
     "export-terms": "tsx scripts/export-terms.ts",
     "sync-users": "tsx scripts/sync-users.ts",
     "backfill-english-lower": "tsx scripts/backfill-english-lower.ts",
+    "backfill-facebook-posted-at": "tsx scripts/backfill-facebook-posted-at.ts",
     "bulk-translate": "tsx scripts/bulk-translate-descriptions.ts",
     "export-untranslated": "tsx scripts/export-untranslated.ts",
     "import-translations": "tsx scripts/import-translations.ts",

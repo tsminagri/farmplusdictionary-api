@@ -52,7 +52,38 @@ npm run sync-users             # backfill Firebase Auth users into /users
 # Secrets
 npx firebase functions:secrets:set GEMINI_API_KEY
 npx firebase functions:secrets:set GITHUB_PUBLISH_TOKEN
+npx firebase functions:secrets:set FACEBOOK_PAGE_ACCESS_TOKEN
+npx firebase functions:secrets:set FACEBOOK_PAGE_ID
 ```
+
+## Daily Vocabulary → Facebook
+
+`functions/src/dailyVocabPost.ts` posts one term a day (09:00 Asia/Yangon) to
+the Farm+ Dictionary Facebook Page, cycling through every verified term
+oldest-posted-first so nothing repeats until the whole dictionary has had a
+turn. An `onCall` sibling (`postDailyVocabNow`) lets an admin/reviewer fire
+the same post immediately from the browser console for testing, or to fill
+a day the schedule missed.
+
+New-vocabulary suggestions from the post's comments aren't pulled in
+automatically — the caption instead points people at the app's existing
+"Submit Term" flow, which already lands in the reviewable `/feedback` and
+`/submissions` collections (see `src/admin/AdminFeedback.tsx` /
+`AdminSubmissions.tsx` in farmplusdictionary-app).
+
+**One-time setup (do this yourself — it needs your own Facebook account):**
+1. Create the Facebook Page (e.g. "Farm+ Dictionary").
+2. At [developers.facebook.com](https://developers.facebook.com), create an
+   App, add the Page, and generate a **long-lived Page Access Token** with
+   the `pages_manage_posts` and `pages_read_engagement` permissions.
+3. `npx firebase functions:secrets:set FACEBOOK_PAGE_ACCESS_TOKEN` (paste the token)
+4. `npx firebase functions:secrets:set FACEBOOK_PAGE_ID` (the Page's numeric ID)
+5. `npm run backfill-facebook-posted-at` — one-off; makes every existing
+   verified term eligible for the rotation.
+6. `npm run deploy:functions`
+
+Until the two secrets are set, both functions fail fast with a
+`failed-precondition` error instead of posting nothing silently.
 
 ## Local files that must NEVER be committed
 

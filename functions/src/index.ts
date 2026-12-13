@@ -19,12 +19,10 @@ import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { GoogleGenAI } from '@google/genai';
+import { SYSTEM_ADMIN_EMAIL, requireReviewerOrAdmin } from './auth.js';
 
 initializeApp();
 const db = getFirestore();
-
-// Owner email — kept in sync with src/lib/firebase.ts SYSTEM_ADMIN_EMAIL.
-const SYSTEM_ADMIN_EMAIL = 'tsmin@greenovator.co';
 
 // GitHub coordinates for the auto-publish workflow. Lives in farmplusdictionary-app
 // after the 3-repo split. If the repo is ever moved/renamed, update here too.
@@ -42,39 +40,6 @@ const GITHUB_PUBLISH_TOKEN = defineSecret('GITHUB_PUBLISH_TOKEN');
 // https://aistudio.google.com/apikey and set via:
 //   firebase functions:secrets:set GEMINI_API_KEY
 const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
-
-// Shared reviewer/admin gate used by translateToMyanmar. Reviewers can also
-// invoke translation since the primary use case (curating term descriptions)
-// includes non-admin editorial work.
-async function requireReviewerOrAdmin(
-  request: { auth?: { uid: string; token: Record<string, unknown> } },
-): Promise<void> {
-  if (!request.auth) {
-    throw new HttpsError('unauthenticated', 'You must be signed in.');
-  }
-  const email = (request.auth.token.email as string | undefined) || '';
-  const emailVerified = request.auth.token.email_verified === true;
-  if (!emailVerified) {
-    throw new HttpsError('permission-denied', 'Your email must be verified.');
-  }
-  if (email === SYSTEM_ADMIN_EMAIL) return; // fast path
-  const LEGACY_REVIEWERS = new Set([
-    'tsmin@greenovator.co',
-    'tsmin@greenwaymyanmar.org',
-    'tsminagri@gmail.com',
-  ]);
-  try {
-    const userSnap = await db.collection('users').doc(request.auth.uid).get();
-    const role = userSnap.exists ? (userSnap.data()?.role as string | undefined) : undefined;
-    if (role === 'admin' || role === 'reviewer') return;
-    // Explicit 'contributor' overrides the legacy list (matches client rules).
-    if (role !== 'contributor' && LEGACY_REVIEWERS.has(email)) return;
-  } catch (e) {
-    console.error('Role lookup failed', e);
-    throw new HttpsError('internal', 'Could not verify role.');
-  }
-  throw new HttpsError('permission-denied', 'Reviewer or admin access required.');
-}
 
 export const publishSnapshot = onCall(
   {
@@ -238,3 +203,4 @@ export const translateToMyanmar = onCall(
 );
 
 export { throttleSubmissions, throttleFeedback } from './throttle.js';
+export { postDailyVocabScheduled, postDailyVocabNow } from './dailyVocabPost.js';
