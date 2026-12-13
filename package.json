@@ -16,6 +16,7 @@
     "bulk-translate": "tsx scripts/bulk-translate-descriptions.ts",
     "export-untranslated": "tsx scripts/export-untranslated.ts",
     "import-translations": "tsx scripts/import-translations.ts",
+    "import-new-terms": "tsx scripts/import-new-terms.ts",
     "bulk-translate-cloud": "tsx scripts/bulk-translate-cloud.ts",
     "grant-public-invoker": "tsx scripts/grant-public-invoker.ts",
     "check-acre": "tsx scripts/check-acre.ts",
